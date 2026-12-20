@@ -286,7 +286,9 @@ func (w *Worker) openPR(ctx context.Context, sub atlas.Submission) (string, erro
 		return "", fmt.Errorf("get base branch: %w", err)
 	}
 
-	existing, err := w.getFile(ctx, w.cfg.SeedFilePath, w.cfg.BaseBranch)
+	// Read at baseSHA, not the branch name: if the base moved in between,
+	// the commit would carry someone else's merged change.
+	existing, err := w.getFile(ctx, w.cfg.SeedFilePath, baseSHA)
 	if err != nil {
 		return "", fmt.Errorf("get seed file: %w", err)
 	}
@@ -302,7 +304,7 @@ func (w *Worker) openPR(ctx context.Context, sub atlas.Submission) (string, erro
 	if err != nil {
 		return "", fmt.Errorf("render org block: %w", err)
 	}
-	newContent := ensureTrailingNewline(existing.Content) + block
+	newContent := ensureTrailingNewline(existing) + block
 
 	branchName := submissionBranchName(sub.PublicID)
 	if err := w.createBranch(ctx, branchName, baseSHA); err != nil {
@@ -310,8 +312,8 @@ func (w *Worker) openPR(ctx context.Context, sub atlas.Submission) (string, erro
 	}
 
 	commitMsg := fmt.Sprintf("Add %s (submission %s)", codeSpan(sub.Payload.Name), shortID(sub.PublicID))
-	if err := w.putFile(ctx, w.cfg.SeedFilePath, branchName, newContent, existing.SHA, commitMsg); err != nil {
-		return "", fmt.Errorf("put file on %q: %w", branchName, err)
+	if err := w.commitFile(ctx, w.cfg.SeedFilePath, branchName, newContent, baseSHA, commitMsg); err != nil {
+		return "", fmt.Errorf("commit file on %q: %w", branchName, err)
 	}
 
 	prTitle := "Add " + codeSpan(sub.Payload.Name)
@@ -398,11 +400,6 @@ func codeSpan(s string) string {
 }
 
 // --- GitHub API plumbing ---
-
-type fileContents struct {
-	Content string // decoded UTF-8
-	SHA     string
-}
 
 func (w *Worker) doRequest(ctx context.Context, method, path string, body any) (*http.Response, error) {
 	var reqBody io.Reader
@@ -547,33 +544,32 @@ func (w *Worker) getBranchSHA(ctx context.Context, branch string) (string, error
 	return out.Object.SHA, nil
 }
 
-func (w *Worker) getFile(ctx context.Context, path, branch string) (fileContents, error) {
+func (w *Worker) getFile(ctx context.Context, path, ref string) (string, error) {
 	resp, err := w.doIdempotentRequest(ctx, http.MethodGet,
-		fmt.Sprintf("/repos/%s/%s/contents/%s?ref=%s", w.cfg.Owner, w.cfg.Repo, path, branch))
+		fmt.Sprintf("/repos/%s/%s/contents/%s?ref=%s", w.cfg.Owner, w.cfg.Repo, path, ref))
 	if err != nil {
-		return fileContents{}, err
+		return "", err
 	}
 	defer resp.Body.Close()
 	if err := expectStatus(resp, http.StatusOK, "get contents"); err != nil {
-		return fileContents{}, err
+		return "", err
 	}
 	var out struct {
 		Content  string `json:"content"`
 		Encoding string `json:"encoding"`
-		SHA      string `json:"sha"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return fileContents{}, fmt.Errorf("decode contents: %w", err)
+		return "", fmt.Errorf("decode contents: %w", err)
 	}
 	if out.Encoding != "base64" {
-		return fileContents{}, fmt.Errorf("unexpected encoding %q", out.Encoding)
+		return "", fmt.Errorf("unexpected encoding %q", out.Encoding)
 	}
 	// GitHub wraps the base64 body at 60 chars.
 	decoded, err := base64.StdEncoding.DecodeString(strings.ReplaceAll(out.Content, "\n", ""))
 	if err != nil {
-		return fileContents{}, fmt.Errorf("decode base64 contents: %w", err)
+		return "", fmt.Errorf("decode base64 contents: %w", err)
 	}
-	return fileContents{Content: string(decoded), SHA: out.SHA}, nil
+	return string(decoded), nil
 }
 
 func (w *Worker) createBranch(ctx context.Context, branch, sha string) error {
@@ -592,8 +588,8 @@ func (w *Worker) createBranch(ctx context.Context, branch, sha string) error {
 	}
 	// 422 "Reference already exists" means a prior attempt left this
 	// submission's branch behind, possibly with its own commit or on an
-	// older base. Force-resetting it to sha keeps the branch's orgs.toml
-	// blob equal to the base's, which is the SHA putFile sends. If that
+	// older base. Force-resetting it to sha makes its head the commit that
+	// commitFile expects. If that
 	// attempt also opened a PR, createPR resolves its duplicate 422 to it.
 	buf, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	if resp.StatusCode == http.StatusUnprocessableEntity &&
@@ -618,21 +614,67 @@ func (w *Worker) resetBranch(ctx context.Context, branch, sha string) error {
 	return expectStatus(resp, http.StatusOK, "reset ref")
 }
 
-func (w *Worker) putFile(ctx context.Context, path, branch, content, sha, message string) error {
-	resp, err := w.doRequest(ctx, http.MethodPut,
-		fmt.Sprintf("/repos/%s/%s/contents/%s", w.cfg.Owner, w.cfg.Repo, path),
-		map[string]string{
-			"message": message,
-			"content": base64.StdEncoding.EncodeToString([]byte(content)),
-			"sha":     sha,
-			"branch":  branch,
-		})
+// createCommitMutation is used instead of the REST contents endpoint
+// because GitHub signs its commits, and the base branch accepts only
+// signed ones.
+const createCommitMutation = `mutation($input: CreateCommitOnBranchInput!) {
+  createCommitOnBranch(input: $input) { commit { oid } }
+}`
+
+// commitFile commits content to path on branch, whose head must be
+// headSHA.
+func (w *Worker) commitFile(ctx context.Context, path, branch, content, headSHA, message string) error {
+	resp, err := w.doRequest(ctx, http.MethodPost, "/graphql", map[string]any{
+		"query": createCommitMutation,
+		"variables": map[string]any{
+			"input": map[string]any{
+				"branch": map[string]string{
+					"repositoryNameWithOwner": w.cfg.Owner + "/" + w.cfg.Repo,
+					"branchName":              branch,
+				},
+				"message":         map[string]string{"headline": message},
+				"expectedHeadOid": headSHA,
+				"fileChanges": map[string]any{
+					"additions": []map[string]string{{
+						"path":     path,
+						"contents": base64.StdEncoding.EncodeToString([]byte(content)),
+					}},
+				},
+			},
+		},
+	})
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
-		return apiError("put contents", resp)
+	if err := expectStatus(resp, http.StatusOK, "create commit"); err != nil {
+		return err
+	}
+	// GraphQL reports a failed mutation in the body of a 200.
+	var out struct {
+		Data struct {
+			CreateCommitOnBranch struct {
+				Commit struct {
+					OID string `json:"oid"`
+				} `json:"commit"`
+			} `json:"createCommitOnBranch"`
+		} `json:"data"`
+		Errors []struct {
+			Message string `json:"message"`
+		} `json:"errors"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return fmt.Errorf("decode create commit response: %w", err)
+	}
+	if len(out.Errors) > 0 {
+		msgs := make([]string, len(out.Errors))
+		for i, e := range out.Errors {
+			msgs[i] = e.Message
+		}
+		return fmt.Errorf("create commit: %s", strings.Join(msgs, "; "))
+	}
+	if out.Data.CreateCommitOnBranch.Commit.OID == "" {
+		return errors.New("create commit: no commit in response")
 	}
 	return nil
 }
