@@ -117,7 +117,6 @@ paths:
             text/plain:
               schema:
                 type: string
-                enum: ["ok\n", "degraded\n"]
                 example: "ok\n"
 
   /api/v1/openapi.yaml:

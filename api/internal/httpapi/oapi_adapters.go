@@ -99,7 +99,7 @@ func toOAPILookupOrg(o atlas.Org) oapi.LookupOrg {
 	}
 }
 
-// toOAPIRegionSummaries omits an empty BrowseParentSlug from the wire.
+// toOAPIRegionSummaries sends an empty BrowseParentSlug as null.
 func toOAPIRegionSummaries(in []atlas.RegionSummary) []oapi.RegionSummary {
 	out := make([]oapi.RegionSummary, 0, len(in))
 	for _, rs := range in {

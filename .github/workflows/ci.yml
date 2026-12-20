@@ -80,6 +80,16 @@ jobs:
               - 'api/seed/regions_us_msas.toml'
               - 'api/seed/regions_ca_cmas.toml'
 
+  # Not path-gated: an unparseable workflow fails silently on GitHub's
+  # side, so every PR checks them all.
+  workflows:
+    name: workflows (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: just ci-lint
+
   api:
     name: api (go)
     needs: detect
@@ -105,7 +115,7 @@ jobs:
           key: ${{ runner.os }}-go-${{ hashFiles('api/go.sum') }}
           restore-keys: |
             ${{ runner.os }}-go-
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
       - name: Show mise version
         # Surfaces the installed mise version in the job log so a
         # future breaking change to `mise env --dotenv` (used below)
@@ -141,7 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
       - name: Show mise version
         run: mise --version
       - name: Export mise [env] to GITHUB_ENV
@@ -171,7 +181,7 @@ jobs:
           key: ${{ runner.os }}-go-${{ hashFiles('api/go.sum') }}
           restore-keys: |
             ${{ runner.os }}-go-
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
       - name: Export mise [env] to GITHUB_ENV
         run: mise env --dotenv >> "$GITHUB_ENV"
       # `just seed-check` regenerates the region files and fails on drift
@@ -199,7 +209,7 @@ jobs:
           key: ${{ runner.os }}-go-${{ hashFiles('api/go.sum') }}
           restore-keys: |
             ${{ runner.os }}-go-
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
       - name: Export mise [env] to GITHUB_ENV
         run: mise env --dotenv >> "$GITHUB_ENV"
       # HOST-01b pre-deploy gate: load the EMBEDDED seed bundle via the

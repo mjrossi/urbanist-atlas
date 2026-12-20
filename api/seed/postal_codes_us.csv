@@ -1286,8 +1286,6 @@ postal_code,country,leaf_region_slug
 04112,US,portland-me-metro
 04116,US,portland-me-metro
 04122,US,portland-me-metro
-04123,US,portland-me-metro
-04124,US,portland-me-metro
 04210,US,lewiston-me-metro
 04211,US,lewiston-me-metro
 04212,US,lewiston-me-metro
@@ -2121,6 +2119,7 @@ postal_code,country,leaf_region_slug
 06262,US,ct
 06263,US,ct
 06264,US,ct
+06265,US,hartford-ct-metro
 06266,US,norwich-ct-metro
 06267,US,ct
 06268,US,hartford-ct-metro
@@ -2338,7 +2337,6 @@ postal_code,country,leaf_region_slug
 06820,US,bridgeport-ct-metro
 06824,US,bridgeport-ct-metro
 06825,US,bridgeport-ct-metro
-06828,US,bridgeport-ct-metro
 06829,US,bridgeport-ct-metro
 06830,US,bridgeport-ct-metro
 06831,US,bridgeport-ct-metro
@@ -3144,6 +3142,7 @@ postal_code,country,leaf_region_slug
 10126,US,manhattan
 10128,US,manhattan
 10129,US,manhattan
+10130,US,manhattan
 10131,US,manhattan
 10133,US,manhattan
 10138,US,manhattan
@@ -4566,7 +4565,6 @@ postal_code,country,leaf_region_slug
 13668,US,ny
 13669,US,ny
 13670,US,ny
-13671,US,watertown-ny-metro
 13672,US,ny
 13673,US,watertown-ny-metro
 13674,US,watertown-ny-metro
@@ -5918,7 +5916,6 @@ postal_code,country,leaf_region_slug
 16514,US,erie-pa-metro
 16515,US,erie-pa-metro
 16530,US,erie-pa-metro
-16534,US,erie-pa-metro
 16541,US,erie-pa-metro
 16544,US,erie-pa-metro
 16546,US,erie-pa-metro
@@ -7574,7 +7571,6 @@ postal_code,country,leaf_region_slug
 20548,US,washington-dc-metro-dc
 20549,US,washington-dc-metro-dc
 20551,US,washington-dc
-20552,US,washington-dc-metro-dc
 20553,US,washington-dc-metro-dc
 20554,US,washington-dc-metro-dc
 20555,US,washington-dc-metro-dc
@@ -8117,7 +8113,7 @@ postal_code,country,leaf_region_slug
 21788,US,washington-dc-metro-md
 21790,US,washington-dc-metro-md
 21791,US,washington-dc-metro-md
-21792,US,md
+21792,US,washington-dc-metro-md
 21793,US,washington-dc-metro-md
 21794,US,baltimore-md-metro
 21795,US,hagerstown-md-metro-md
@@ -12297,7 +12293,6 @@ postal_code,country,leaf_region_slug
 31206,US,macon-ga-metro
 31207,US,macon-ga-metro
 31208,US,macon-ga-metro
-31209,US,macon-ga-metro
 31210,US,macon-ga-metro
 31211,US,macon-ga-metro
 31213,US,macon-ga-metro
@@ -12834,7 +12829,6 @@ postal_code,country,leaf_region_slug
 32534,US,pensacola-fl-metro
 32535,US,pensacola-fl-metro
 32536,US,crestview-fl-metro
-32538,US,crestview-fl-metro
 32539,US,crestview-fl-metro
 32540,US,crestview-fl-metro
 32541,US,crestview-fl-metro
@@ -13693,7 +13687,6 @@ postal_code,country,leaf_region_slug
 34104,US,naples-fl-metro
 34105,US,naples-fl-metro
 34106,US,naples-fl-metro
-34107,US,naples-fl-metro
 34108,US,naples-fl-metro
 34109,US,naples-fl-metro
 34110,US,naples-fl-metro
@@ -17581,7 +17574,6 @@ postal_code,country,leaf_region_slug
 44328,US,akron-oh-metro
 44333,US,akron-oh-metro
 44334,US,akron-oh-metro
-44396,US,akron-oh-metro
 44401,US,youngstown-oh-metro
 44402,US,youngstown-oh-metro
 44403,US,youngstown-oh-metro
@@ -21860,7 +21852,6 @@ postal_code,country,leaf_region_slug
 54426,US,wausau-wi-metro
 54427,US,wausau-wi-metro
 54428,US,wi
-54429,US,wausau-wi-metro
 54430,US,wi
 54433,US,wi
 54435,US,wi
@@ -31619,6 +31610,7 @@ postal_code,country,leaf_region_slug
 77349,US,tx
 77350,US,tx
 77351,US,tx
+77352,US,tx
 77353,US,houston-tx-metro
 77354,US,houston-tx-metro
 77355,US,houston-tx-metro
@@ -32203,7 +32195,6 @@ postal_code,country,leaf_region_slug
 78427,US,corpus-christi-tx-metro
 78460,US,corpus-christi-tx-metro
 78463,US,corpus-christi-tx-metro
-78465,US,corpus-christi-tx-metro
 78466,US,corpus-christi-tx-metro
 78467,US,corpus-christi-tx-metro
 78468,US,corpus-christi-tx-metro
@@ -33012,11 +33003,8 @@ postal_code,country,leaf_region_slug
 80264,US,denver-co-metro
 80265,US,denver-co-metro
 80266,US,denver-co-metro
-80271,US,denver-co-metro
 80273,US,denver-co-metro
-80281,US,denver-co-metro
 80290,US,denver-co-metro
-80291,US,denver-co-metro
 80293,US,denver-co-metro
 80294,US,denver-co-metro
 80299,US,denver-co-metro
@@ -35182,7 +35170,6 @@ postal_code,country,leaf_region_slug
 88119,US,nm
 88120,US,nm
 88121,US,nm
-88122,US,nm
 88123,US,nm
 88124,US,nm
 88125,US,nm
@@ -35571,7 +35558,6 @@ postal_code,country,leaf_region_slug
 90052,US,los-angeles
 90053,US,greater-la
 90054,US,greater-la
-90055,US,greater-la
 90056,US,greater-la
 90057,US,los-angeles
 90058,US,greater-la
@@ -36495,7 +36481,6 @@ postal_code,country,leaf_region_slug
 92821,US,greater-la
 92822,US,greater-la
 92823,US,greater-la
-92825,US,greater-la
 92831,US,greater-la
 92832,US,greater-la
 92833,US,greater-la
@@ -36790,7 +36775,6 @@ postal_code,country,leaf_region_slug
 93563,US,greater-la
 93581,US,bakersfield-ca-metro
 93584,US,greater-la
-93586,US,greater-la
 93590,US,greater-la
 93591,US,greater-la
 93592,US,riverside-ca-metro
@@ -36908,7 +36892,6 @@ postal_code,country,leaf_region_slug
 93777,US,fresno-ca-metro
 93778,US,fresno-ca-metro
 93779,US,fresno-ca-metro
-93786,US,fresno-ca-metro
 93790,US,fresno-ca-metro
 93791,US,fresno-ca-metro
 93792,US,fresno-ca-metro
@@ -37006,6 +36989,7 @@ postal_code,country,leaf_region_slug
 94117,US,sf
 94118,US,sf
 94119,US,sf-bay-area
+94120,US,sf-bay-area
 94121,US,sf
 94122,US,sf
 94123,US,sf
@@ -38003,7 +37987,6 @@ postal_code,country,leaf_region_slug
 96742,US,kahului-hi-metro
 96743,US,hi
 96744,US,urban-honolulu-hi-metro
-96745,US,hi
 96746,US,hi
 96747,US,hi
 96748,US,kahului-hi-metro

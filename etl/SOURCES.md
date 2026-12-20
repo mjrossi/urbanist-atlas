@@ -52,7 +52,7 @@ Files live under `etl/sources/us/` (gitignored).
 
 | File                                  | Vintage          | URL                                                                                                                            | sha256 |
 | ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `hud_zip_county_2025q4.csv`           | HUD USPS ZIP-to-County, 2025-Q4 | https://www.huduser.gov/portal/dataset/uspszip-api.html (download requires HUD account; pick the most-recent quarterly release) | `2795b91c26703d1150f2545683da0b6638d006f213e48cc70318e384b3f00f8b` |
+| `hud_zip_county_2026q3.csv`           | HUD USPS ZIP-to-County, 2026-Q3 (derived from HUD's `ZIP-COUNTY_092026.xlsx`) | https://www.huduser.gov/portal/dataset/uspszip-api.html (download requires HUD account; pick the most-recent quarterly release) | `468f0286a2dc677d3c05afc6a777d046da632ad1f0dbc0b79fd48c94ceb84827` |
 
 ### HUD download — operator note
 
@@ -65,10 +65,11 @@ public URL the way Census files allow. On the first download:
    Files*, pick the most recent **ZIP-to-County** release (quarterly
    cadence), and save the CSV to
    `etl/sources/us/hud_zip_county_YYYYqN.csv` (replace `YYYYqN` with
-   the release label — e.g., `hud_zip_county_2025q4.csv`). HUD offers
+   the release label — e.g., `hud_zip_county_2026q3.csv`). HUD offers
    both CSV and XLSX; pick CSV. If you grabbed XLSX, convert with
    `python3 etl/scripts/xlsx_to_csv.py in.xlsx out.csv` before
-   continuing.
+   continuing. HUD's xlsx names the county column `geoid`; the parser
+   accepts either name.
 2. Compute the sha256 of the saved file
    (`shasum -a 256 etl/sources/us/hud_zip_county_*.csv`) and paste it
    into the table above plus the `SHA256` field in
@@ -119,7 +120,7 @@ curl -O https://www2.census.gov/programs-surveys/metro-micro/geographies/referen
 curl -O https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_place20_natl.txt
 curl -O https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
 # HUD ZIP-County CSV: download manually via HUDUser portal (account
-# required), save as hud_zip_county_YYYYqN.csv (e.g., hud_zip_county_2025q4.csv).
+# required), save as hud_zip_county_YYYYqN.csv (e.g., hud_zip_county_2026q3.csv).
 # HUD ships xlsx by default — pick the CSV download option, or convert
 # with python3 ../../scripts/xlsx_to_csv.py.
 
@@ -237,7 +238,7 @@ different vintages:
   ZCTAs by the **legacy county** GEOIDs.
 
 So `countyToMSA[<legacy CT county>]` misses, the county→MSA tier fails,
-and every CT ZCTA ZIP falls through to the state. (`hud_zip_county_2025q4`
+and every CT ZCTA ZIP falls through to the state. (HUD's crosswalk
 already uses current FIPS, which is why HUD-anchored CT ZIPs resolve
 correctly.)
 
@@ -279,7 +280,7 @@ per-ZIP `zipAnchorOverride` patch has been removed.
 > **Seed note — committed seed is now regenerated.** The fix lives in the
 > ETL *code*; `api/seed/postal_codes_us.csv` is a generated artifact, and
 > the runtime serves whatever that committed CSV says. The committed
-> snapshot **has now been regenerated** against the canonical HUD 2025-Q4
+> snapshot **has now been regenerated** against the canonical HUD
 > vintage pinned in the table above (sha256 verified before regenerate),
 > so `postal_codes_us.csv` and `regions_us_msas.toml` match
 > `etl regenerate --country=US` byte-for-byte. The full CT reconcile now
@@ -295,7 +296,7 @@ per-ZIP `zipAnchorOverride` patch has been removed.
 > (267 stranded − 21 ≈ 246 over-counted the 61 unresolvable ones).
 >
 > The "same vintage → byte-identical output" determinism invariant
-> (CLAUDE.md / above) therefore holds again for the pinned HUD 2025-Q4
+> (CLAUDE.md / above) therefore holds again for the pinned HUD
 > vintage, and as of #67 it is **checked, not honor-system**. The
 > `seed-check` CI gate (`just seed-check`) regenerates the HUD-free
 > region files (`regions_us_msas.toml`, `regions_ca_cmas.toml`) from the
