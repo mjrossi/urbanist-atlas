@@ -115,6 +115,22 @@ func TestParseHUDZipCounty_RealWorldEightColumnLayout(t *testing.T) {
 	}
 }
 
+func TestParseHUDZipCounty_GeoidHeader(t *testing.T) {
+	// HUD's xlsx release names the county column "geoid" and lowercases
+	// every header.
+	fixture := `zip,geoid,city,state,res_ratio,bus_ratio,oth_ratio,tot_ratio
+00501,36103,HOLTSVILLE,NY,0,1,0,1
+`
+	got, err := parseHUDZipCounty(strings.NewReader(fixture))
+	if err != nil {
+		t.Fatalf("parseHUDZipCounty: %v", err)
+	}
+	want := []hudZipCounty{{ZIP: "00501", County: "36103", BusRatio: 1, TotRatio: 1}}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("parseHUDZipCounty (-want +got):\n%s", diff)
+	}
+}
+
 func TestParseHUDZipCounty_MissingRequiredHeader(t *testing.T) {
 	// A HUD vintage that drops or renames a required column must fail
 	// loudly, not silently produce zero rows.
