@@ -34,6 +34,9 @@ python = "3.14"
 # via `pip install -r etl/scripts/requirements.txt` when refreshing
 # the Census xlsx source. Pinned in that requirements file.
 
+# Lints .github/workflows/ (`just ci-lint`).
+"aqua:rhysd/actionlint" = "1.7.12"
+
 [env]
 # Defaults that apply everywhere. Per-env files override these.
 URBANIST_PORT = "8080"
