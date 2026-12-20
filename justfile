@@ -572,6 +572,14 @@ smoke secret='' host='api.urbanistatlas.com':
 
 # ── ci-equivalent ─────────────────────────────────────
 
+# lint .github/workflows/. A workflow GitHub can't parse never runs, so
+# its own failure alarm can't fire either; this is the only thing that
+# catches it.
+[group('ci')]
+[doc('run actionlint (mise-pinned) over .github/workflows/')]
+ci-lint:
+    mise exec -- actionlint
+
 # run the offline, side-effect-free checks CI would run against the tree.
 # `seed-check` is deliberately NOT in here: it needs network (census.gov,
 # statcan.gc.ca) and mutates the tree (downloads into etl/sources/,
@@ -580,4 +588,4 @@ smoke secret='' host='api.urbanistatlas.com':
 # as its own `data` job regardless; run `just seed-check` by hand when you
 # want the drift gate locally.
 [group('ci')]
-ci: api-check web-check
+ci: ci-lint api-check web-check
