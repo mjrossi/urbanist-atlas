@@ -30,10 +30,13 @@ parents = []
 
 # --- Transit federations ---
 
+# The Northern Illinois Transit Authority (NITA) replaced the Regional
+# Transportation Authority on 2026-09-01 over the same six counties. The
+# slug keeps the old name because published slugs are stable.
 [[region]]
 slug = "rta-service-area"
 kind = "us:transit-federation"
-name = "RTA Service Area (Cook + 5 collar)"
+name = "NITA Service Area (Cook + 5 collar)"
 scope_tier = "regional"
 sort_priority = 50
 parents = ["il"]
