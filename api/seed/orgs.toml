@@ -449,13 +449,16 @@ tags = ["cycling", "walking", "safe-streets", "advocacy", "education"]
 region_slugs = ["orlando-fl-metro"]
 
 # --- San Antonio ---
-# Metro gap as of 2026-05-20: no metro-anchored org meets the activity
-# bar. Bike San Antonio (bikesatx.org) is unreachable; San Antonio
-# Mobility Coalition is highway-funding-focused, out of scope; Earn-A-Bike
-# and San Antonio Wheelmen are bike shop / cycling club, not safe-streets
-# advocacy per se. Metro gate is satisfied via the TX state-floor org
-# (BikeTexas) through the recursive-CTE ancestor walk. Revisit if a
-# maintainer with local knowledge surfaces an active SA advocacy org.
+
+[[org]]
+slug = "activatesa"
+added_at = 2026-12-20
+name = "ActivateSA"
+short_desc = "San Antonio active-transportation nonprofit pushing for connected walking, biking, and transit networks. Organizes the SATX Trails and Safe Streets Coalition, street audits, and the annual Ride of Silence for cyclists killed in traffic."
+website_url = "https://activatesa.org/"
+contact_url = "https://activatesa.org/contact-us/"
+tags = ["walking", "cycling", "transit", "safe-streets", "advocacy"]
+region_slugs = ["san-antonio-tx-metro"]
 
 # --- Portland OR ---
 
@@ -1241,14 +1244,11 @@ region_slugs = ["milwaukee-wi-metro"]
 
 # --- Oklahoma City (gap, 2026-05-22) ---
 #
-# OK is itself a documented state-floor gap (BikeOklahoma dissolved
-# per the slice 7.6 design). OKC has no independent advocacy
-# 501(c)(3) meeting the activity bar — bikewalkokc is the City's
-# plan name (not an org); Oklahoma Bicycle Society is a recreational
-# cycling club; Oklahoma Bicycle Society Foundation is a
-# fundraising arm. ZIPs in oklahoma-city-ok-metro return graceful
-# empty per the slice 7.6 empty-state policy. Worth revisiting if
-# the Oklahoma Bicycle Summit, Inc. successor takes off.
+# OKC has no independent advocacy 501(c)(3) meeting the activity bar:
+# bikewalkokc is the City's plan name (not an org), Oklahoma Bicycle
+# Society is a recreational cycling club, and its Foundation is a
+# fundraising arm. BikeOklahoma (state floor) covers oklahoma-city-ok-metro
+# via the ancestor walk.
 
 # --- Raleigh / Durham (Triangle) ---
 #
@@ -1603,12 +1603,153 @@ region_slugs = ["fresno-ca-metro"]
 #   independent 501(c)(3); WalkMassachusetts (state floor) covers
 #   Worcester via the ancestor walk.
 # - Tulsa OK: Tulsa Hub is bike-redistribution-focused (excluded per
-#   slice 7.7 Tampa rationale); OK is itself a state-floor gap.
+#   slice 7.7 Tampa rationale); BikeOklahoma (state floor) covers Tulsa
+#   via the ancestor walk.
 # - Long Beach CA: Bike Long Beach is a chapter of BikeLA (no
 #   independent incorporation); BikeLA covers greater-la.
 # - Bike Walk Chattanooga + Bike Walk Knoxville: regional sub-
 #   committees of Bike Walk Tennessee (parent serves as fiscal
 #   sponsor); Bike Walk Tennessee already covers via ancestor walk.
+
+# === December 2026 pass — metros with no local or regional org ===
+
+[[org]]
+slug = "reconnect-rochester"
+added_at = 2026-12-20
+name = "Reconnect Rochester"
+short_desc = "Rochester, New York transportation nonprofit working on buses, biking, and walking. Campaigns for state funding to restore regional bus service, a citywide 25 mph speed limit, and Complete Streets redesigns."
+website_url = "https://reconnectrochester.org/"
+contact_url = "https://reconnectrochester.org/contact/"
+tags = ["transit", "cycling", "walking", "safe-streets", "complete-streets", "advocacy"]
+region_slugs = ["rochester-ny-metro"]
+
+[[org]]
+slug = "silicon-valley-bicycle-coalition"
+added_at = 2026-12-20
+name = "Silicon Valley Bicycle Coalition"
+short_desc = "Bicycle advocacy nonprofit for Santa Clara and San Mateo counties (SVBC). Organizes the Silicon Valley Bike Summit and campaigns to remake El Camino Real as a multi-use corridor."
+website_url = "https://bikesiliconvalley.org/"
+tags = ["cycling", "safe-streets", "advocacy", "policy"]
+region_slugs = ["san-jose-ca-metro"]
+
+[[org]]
+slug = "street-collective"
+added_at = 2026-12-20
+name = "Street Collective"
+short_desc = "Des Moines nonprofit advocating for safe, accessible streets. Operates the metro bike-share system, a community bike shop, and bike-rack and bike-safety programs."
+website_url = "https://dsmstreetcollective.org/"
+contact_url = "https://dsmstreetcollective.org/contact"
+tags = ["cycling", "walking", "safe-streets", "advocacy", "education"]
+region_slugs = ["des-moines-ia-metro"]
+
+[[org]]
+slug = "portland-bicycle-pedestrian-advisory-committee"
+added_at = 2026-12-20
+name = "Portland Bicycle & Pedestrian Advisory Committee"
+short_desc = "Volunteer committee (PBPAC) advocating for people who walk, bike, roll, and use transit in Portland, Maine. Runs the 20 Is Plenty campaign for a 20 mph limit on most city streets."
+website_url = "https://sites.google.com/view/pbpac"
+tags = ["walking", "cycling", "transit", "safe-streets", "advocacy", "grassroots"]
+region_slugs = ["portland-me-metro"]
+
+[[org]]
+slug = "bicycle-south-central-pa"
+added_at = 2026-12-20
+name = "Bicycle South Central PA"
+short_desc = "Cycling-advocacy umbrella group for Harrisburg, Lancaster, York, and neighboring counties. Presses the Pennsylvania Department of Transportation for safer designs such as the Lemoyne Bottleneck, and holds a regional bike summit."
+website_url = "https://bicyclesouthcentralpa.org/"
+contact_url = "https://bicyclesouthcentralpa.org/contact/"
+tags = ["cycling", "safe-streets", "advocacy", "policy"]
+region_slugs = ["harrisburg-pa-metro", "lancaster-pa-metro", "york-pa-metro"]
+
+[[org]]
+slug = "best-eugene-springfield"
+added_at = 2026-12-20
+name = "Better Eugene-Springfield Transportation"
+short_desc = "Eugene–Springfield, Oregon nonprofit (BEST) working for better transit and safe streets. Runs the Better Streets initiative along Franklin Boulevard, Highway 99, and River Road, and hosts community forums on traffic safety."
+website_url = "https://best-oregon.org/"
+contact_url = "https://best-oregon.org/contact/"
+tags = ["transit", "safe-streets", "walking", "cycling", "advocacy"]
+region_slugs = ["eugene-or-metro"]
+
+[[org]]
+slug = "asheville-on-bikes"
+added_at = 2026-12-20
+name = "Asheville on Bikes"
+short_desc = "Western North Carolina nonprofit advocating for better biking and walking infrastructure. Campaigned for the College Street and Patton Avenue bike lanes and backed the 2026 Buncombe County bonds."
+website_url = "https://ashevilleonbikes.com/"
+contact_url = "https://ashevilleonbikes.com/contact"
+tags = ["cycling", "walking", "safe-streets", "advocacy", "education"]
+region_slugs = ["asheville-nc-metro"]
+
+[[org]]
+slug = "sonoma-county-bicycle-coalition"
+added_at = 2026-12-20
+name = "Sonoma County Bicycle Coalition"
+short_desc = "Sonoma County, California bicycle advocacy and education nonprofit. Runs Safe Routes to School programs at dozens of local schools and weighs in on downtown Santa Rosa street plans."
+website_url = "https://www.bikesonoma.org/"
+contact_url = "https://www.bikesonoma.org/about/contact/"
+tags = ["cycling", "safe-streets", "advocacy", "education"]
+region_slugs = ["santa-rosa-ca-metro"]
+
+[[org]]
+slug = "move-santa-barbara-county"
+added_at = 2026-12-20
+name = "MOVE Santa Barbara County"
+short_desc = "Santa Barbara County nonprofit for walking, biking, and public transit. Produces policy analysis and testimony for local transportation decisions, and runs the Bici Centro community bike shops and youth programs."
+website_url = "https://movesbcounty.org/"
+contact_url = "https://movesbcounty.org/contact/"
+tags = ["walking", "cycling", "transit", "advocacy", "policy", "education"]
+region_slugs = ["santa-maria-ca-metro"]
+
+[[org]]
+slug = "bike-ventura-county"
+added_at = 2026-12-20
+name = "Bike Ventura County"
+short_desc = "Ventura County, California nonprofit (BikeVC) for equitable bicycle education and advocacy. Works with city and county officials on bike and pedestrian projects and runs the Bike HUB workshop."
+website_url = "https://bikeventura.org/"
+contact_url = "https://bikeventura.org/contact/"
+tags = ["cycling", "advocacy", "safe-streets", "education", "equity"]
+region_slugs = ["oxnard-ca-metro"]
+
+[[org]]
+slug = "bike-colorado-springs"
+added_at = 2026-12-20
+name = "Bike Colorado Springs"
+short_desc = "Pikes Peak region bicycling nonprofit, founded 2015. Advocates for safe, connected on- and off-street bike routes, tracks city bike-lane and trail projects, and teaches bicyclist and driver safety."
+website_url = "https://www.bikecoloradosprings.org/"
+contact_url = "https://www.bikecoloradosprings.org/community/contact/"
+tags = ["cycling", "advocacy", "safe-streets", "education"]
+region_slugs = ["colorado-springs-co-metro"]
+
+[[org]]
+slug = "bike-fort-collins"
+added_at = 2026-12-20
+name = "Bike Fort Collins"
+short_desc = "Northern Colorado bicycling nonprofit, founded 2005. Represents riders on Fort Collins Vision Zero and transportation committees, runs Safe Routes to School, and organizes community rides."
+website_url = "https://bikefortcollins.org/"
+contact_url = "https://bikefortcollins.org/about/"
+tags = ["cycling", "safe-streets", "vision-zero", "advocacy", "education"]
+region_slugs = ["fort-collins-co-metro"]
+
+[[org]]
+slug = "bike-walk-savannah"
+added_at = 2026-12-20
+name = "Bike Walk Savannah"
+short_desc = "Savannah membership nonprofit for safer, easier biking and walking, founded 2008 as the Savannah Bicycle Campaign. Advocates for Complete Streets and Vision Zero, and refurbishes donated bikes for residents."
+website_url = "https://bikewalksavannah.org/"
+contact_url = "https://bikewalksavannah.org/contact/"
+tags = ["cycling", "walking", "complete-streets", "vision-zero", "advocacy", "education"]
+region_slugs = ["savannah-ga-metro"]
+
+[[org]]
+slug = "bike-walk-greenville"
+added_at = 2026-12-20
+name = "Bike Walk Greenville"
+short_desc = "Greenville County, South Carolina nonprofit for safer walking and biking. Pushed for the Old Buncombe Road redesign and publishes maps of road ownership and of crashes involving people walking and biking."
+website_url = "https://bikewalkgreenville.org/"
+contact_url = "https://bikewalkgreenville.org/contact/"
+tags = ["walking", "cycling", "safe-streets", "advocacy", "research"]
+region_slugs = ["greenville-sc-metro"]
 
 # --- US States (statewide) ---
 #
@@ -2007,12 +2148,15 @@ tags = ["cycling", "advocacy", "safe-streets", "education"]
 region_slugs = ["new-orleans-la-metro"]
 
 # --- Oklahoma ---
-# gap: BikeOklahoma (Oklahoma Bicycling Coalition) is in the process of
-# dissolving and transferring assets to the Oklahoma Bicycle Summit, Inc.
-# (as of mid-2025). No replacement statewide advocacy 501(c)(3) is
-# active as of 2026-06-03, and OKC/Tulsa activity remains city programs
-# and government committees. Revisit once the Oklahoma Bicycle Summit
-# successor body stands up as a sustained advocacy entity.
+
+[[org]]
+slug = "bikeoklahoma"
+added_at = 2026-12-20
+name = "BikeOklahoma"
+short_desc = "Oklahoma's statewide bicycle advocacy nonprofit. Presses legislators and city councils for rail-trail law, safer bike and pedestrian infrastructure, and a state transportation budget that funds transit and active transportation."
+website_url = "https://bikeok.clubexpress.com/"
+tags = ["cycling", "walking", "advocacy", "safe-streets", "policy", "education"]
+region_slugs = ["ok"]
 
 # --- Texas ---
 
@@ -2129,12 +2273,18 @@ region_slugs = ["ia"]
 
 # --- Kansas ---
 # gap: no clearly active statewide ped/bike advocacy nonprofit as of
-# 2026-06-03. BikeWalkKC (Kansas City) does some Kansas statewide work
-# but is structurally a KC-metro org. Bike Walk Wichita is a real
-# Wichita-metro group, but its own surface could not be verified to the
-# 12-month activity bar (newest content ©2022–2025, events page empty).
-# Revisit if Wichita refreshes its surface or a KS-statewide entity
-# surfaces.
+# 2026-12-20. BikeWalkKC (Kansas City) does some Kansas statewide work
+# but is structurally a KC-metro org.
+
+[[org]]
+slug = "bike-walk-wichita"
+added_at = 2026-12-20
+name = "Bike Walk Wichita"
+short_desc = "Wichita nonprofit promoting safe walking and biking across south-central Kansas. Helps residents take street-safety concerns to city boards, refurbishes donated bikes at its ReCycle shop, and runs the Tour de Wichita."
+website_url = "https://www.bikewalkict.org/"
+contact_url = "https://www.bikewalkict.org/contact-us"
+tags = ["cycling", "walking", "safe-streets", "advocacy", "education"]
+region_slugs = ["wichita-ks-metro"]
 
 # --- Minnesota ---
 
@@ -2212,10 +2362,17 @@ region_slugs = ["nd"]
 
 # --- South Dakota ---
 # gap: no statewide ped/bike or transit advocacy nonprofit found as of
-# 2026-06-03. SD DOT has a Bicycle/Pedestrian division but no
-# independent statewide 501(c)(3) advocacy organization is active;
-# Sioux Falls groups (Falls Area Bicyclists, Black Hills Bike Hub) are
-# recreational riding clubs.
+# 2026-12-20. SD DOT has a Bicycle/Pedestrian division but no
+# independent statewide 501(c)(3) advocacy organization is active.
+
+[[org]]
+slug = "falls-area-bicyclists"
+added_at = 2026-12-20
+name = "Falls Area Bicyclists"
+short_desc = "Sioux Falls volunteer bicycling nonprofit that speaks for riders in city decisions as well as organizing rides. Tracks city trail funding and bicycle-boulevard plans, and runs safety education."
+website_url = "https://fallsareabicyclists.wildapricot.org/"
+tags = ["cycling", "advocacy", "safe-streets", "education", "grassroots"]
+region_slugs = ["sioux-falls-sd-metro"]
 
 # --- Alaska ---
 
@@ -2895,11 +3052,16 @@ tags = ["cycling", "advocacy", "safe-streets", "policy"]
 region_slugs = ["nl-province"]
 
 # --- Prince Edward Island (provincial) ---
-# gap: Cycling PEI is sport/recreational. Bike Friendly Communities PEI
-# (Charlottetown) authored the Capital Region Active Transportation
-# Plan, but its own surface shows no dated activity within 12 months
-# (site ©2024, events page empty), so it does not clear the activity
-# bar as of 2026-06-03. Revisit if BFC-PEI refreshes its public surface.
+
+[[org]]
+slug = "bike-friendly-communities-pei"
+added_at = 2026-12-20
+name = "Bike Friendly Communities PEI"
+short_desc = "Charlottetown-based nonprofit co-operative working for connected, all-ages cycling routes across Prince Edward Island. Wrote a Capital Region active-transportation network plan and runs the HopOn bike valet."
+website_url = "https://www.bfcpei.ca/"
+contact_url = "https://www.bfcpei.ca/contact"
+tags = ["cycling", "advocacy", "safe-streets", "education"]
+region_slugs = ["pe"]
 
 # --- Northwest Territories ---
 
