@@ -157,6 +157,15 @@ contact_url = "mailto:info@31staveopenstreet.org"
 tags = ["safe-streets", "walking", "advocacy", "grassroots"]
 region_slugs = ["queens"]
 
+[[org]]
+slug = "queenslink"
+added_at = 2026-12-20
+name = "QueensLink"
+short_desc = "Volunteer campaign to reuse the abandoned Rockaway Beach Branch in Queens for both subway service and a linear park, with four new stations and a protected bike path. Six community boards in Queens and Brooklyn have passed resolutions of support."
+website_url = "https://thequeenslink.org/"
+tags = ["transit", "rail", "cycling", "advocacy", "grassroots"]
+region_slugs = ["queens"]
+
 # gap: no qualifying independent Bronx-, Manhattan-, or Staten
 # Island-anchored advocacy org cleared the activity bar as of
 # 2026-06-03. The Bronx and Staten Island landscape is dominated by
