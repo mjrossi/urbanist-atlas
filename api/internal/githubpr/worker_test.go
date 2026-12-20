@@ -24,7 +24,24 @@ import (
 type fakeRef struct {
 	commit  string
 	content string
-	fileSHA string
+}
+
+// commitInput is the CreateCommitOnBranchInput the fake accepts.
+type commitInput struct {
+	Branch struct {
+		RepositoryNameWithOwner string `json:"repositoryNameWithOwner"`
+		BranchName              string `json:"branchName"`
+	} `json:"branch"`
+	Message struct {
+		Headline string `json:"headline"`
+	} `json:"message"`
+	ExpectedHeadOid string `json:"expectedHeadOid"`
+	FileChanges     struct {
+		Additions []struct {
+			Path     string `json:"path"`
+			Contents []byte `json:"contents"`
+		} `json:"additions"`
+	} `json:"fileChanges"`
 }
 
 // fakePull is a pull request in fakeGitHub.
@@ -36,7 +53,7 @@ type fakePull struct {
 }
 
 // fakeGitHub models just enough of the GitHub REST API for the PR
-// pipeline: per-branch file state, 409 on a stale blob SHA, `?ref=` on
+// pipeline: per-branch file state, `?ref=` on
 // reads, 422 on a duplicate ref, and 422 on a second open PR for the
 // same head and base. It must reject what GitHub rejects, or the tests
 // only mirror the worker's own assumptions.
@@ -44,7 +61,6 @@ type fakeGitHub struct {
 	mu          sync.Mutex
 	t           *testing.T
 	branchSHA   string // main's initial commit
-	fileSHA     string // main's initial blob
 	fileContent string
 
 	refs    map[string]fakeRef // branch name -> head
@@ -57,7 +73,8 @@ type fakeGitHub struct {
 	createRefCalled      int
 	updateRefCalled      int
 	createRefBody        map[string]string
-	putContentsBody      map[string]string
+	commitInput          *commitInput
+	onGetRef             func() // runs after a successful get-ref, with f.mu held
 	createPRBody         map[string]string
 	failOnCreatePRStatus int
 	listPullsCalled      int
@@ -76,12 +93,11 @@ func newFakeGitHub(t *testing.T, fileContent string) *fakeGitHub {
 	f := &fakeGitHub{
 		t:           t,
 		branchSHA:   "deadbeefcafe00000000000000000000deadbeef",
-		fileSHA:     "filecontentsha000000000000000000feedface",
 		fileContent: fileContent,
 		refs:        map[string]fakeRef{},
 		commits:     map[string]fakeRef{},
 	}
-	main := fakeRef{commit: f.branchSHA, content: fileContent, fileSHA: f.fileSHA}
+	main := fakeRef{commit: f.branchSHA, content: fileContent}
 	f.refs["main"] = main
 	f.commits[main.commit] = main
 	return f
@@ -93,7 +109,6 @@ func (f *fakeGitHub) commitLocked(branch, content string) fakeRef {
 	ref := fakeRef{
 		commit:  fmt.Sprintf("commit-%d", f.seq),
 		content: content,
-		fileSHA: fmt.Sprintf("blob-%d", f.seq),
 	}
 	f.refs[branch] = ref
 	f.commits[ref.commit] = ref
@@ -132,6 +147,9 @@ func (f *fakeGitHub) handler() http.Handler {
 			return
 		}
 		ref, ok := f.refs[r.PathValue("branch")]
+		if f.onGetRef != nil {
+			f.onGetRef()
+		}
 		f.mu.Unlock()
 		if block {
 			<-r.Context().Done()
@@ -155,42 +173,58 @@ func (f *fakeGitHub) handler() http.Handler {
 		}
 		ref, ok := f.refs[branch]
 		if !ok {
+			ref, ok = f.commits[branch]
+		}
+		if !ok {
 			writeJSON(w, http.StatusNotFound, map[string]any{"message": "No commit found for the ref " + branch})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"content":  base64.StdEncoding.EncodeToString([]byte(ref.content)),
 			"encoding": "base64",
-			"sha":      ref.fileSHA,
 		})
 	})
-	mux.HandleFunc("PUT "+repo+"/contents/api/seed/orgs.toml", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /graphql", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
-		body := readJSONStringMap(f.t, r.Body)
-		f.putContentsBody = body
-		branch := body["branch"]
-		if branch == "" {
-			branch = "main"
+		var body struct {
+			Query     string `json:"query"`
+			Variables struct {
+				Input commitInput `json:"input"`
+			} `json:"variables"`
 		}
-		ref, ok := f.refs[branch]
-		if !ok {
-			writeJSON(w, http.StatusNotFound, map[string]any{"message": "Branch " + branch + " not found"})
-			return
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			f.t.Errorf("decode graphql body: %v", err)
 		}
-		if body["sha"] != ref.fileSHA {
-			writeJSON(w, http.StatusConflict, map[string]any{
-				"message": "api/seed/orgs.toml does not match " + body["sha"],
+		if !strings.Contains(body.Query, "createCommitOnBranch") {
+			f.t.Errorf("unexpected graphql query: %s", body.Query)
+		}
+		in := body.Variables.Input
+		f.commitInput = &in
+		fail := func(msg string) {
+			writeJSON(w, http.StatusOK, map[string]any{
+				"data":   map[string]any{"createCommitOnBranch": nil},
+				"errors": []map[string]string{{"message": msg}},
 			})
+		}
+		ref, ok := f.refs[in.Branch.BranchName]
+		if !ok || in.Branch.RepositoryNameWithOwner != "mjrossi/urbanist-atlas" {
+			fail("Could not resolve the branch")
 			return
 		}
-		content, err := base64.StdEncoding.DecodeString(body["content"])
-		if err != nil {
-			writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"message": "content is not valid Base64"})
+		if in.ExpectedHeadOid != ref.commit {
+			fail("Expected branch to point to " + in.ExpectedHeadOid + " but it did not")
 			return
 		}
-		next := f.commitLocked(branch, string(content))
-		writeJSON(w, http.StatusOK, map[string]any{"commit": map[string]string{"sha": next.commit}})
+		if len(in.FileChanges.Additions) != 1 || in.FileChanges.Additions[0].Path != "api/seed/orgs.toml" {
+			fail("unexpected file changes")
+			return
+		}
+		// []byte decodes from base64.
+		next := f.commitLocked(in.Branch.BranchName, string(in.FileChanges.Additions[0].Contents))
+		writeJSON(w, http.StatusOK, map[string]any{"data": map[string]any{
+			"createCommitOnBranch": map[string]any{"commit": map[string]string{"oid": next.commit}},
+		}})
 	})
 	mux.HandleFunc("POST "+repo+"/git/refs", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
@@ -435,18 +469,13 @@ func TestWorker_HappyPath_OpensPR(t *testing.T) {
 		t.Fatalf("create-ref body sha = %q, want %q", gh.createRefBody["sha"], gh.branchSHA)
 	}
 
-	// PUT contents must reuse the existing file SHA and target the
-	// new branch.
-	if gh.putContentsBody["branch"] != "submission/0192820033447000" {
-		t.Fatalf("put contents branch = %q", gh.putContentsBody["branch"])
+	if gh.commitInput == nil {
+		t.Fatal("createCommitOnBranch not called")
 	}
-	if gh.putContentsBody["sha"] != gh.fileSHA {
-		t.Fatalf("put contents sha = %q, want existing file sha", gh.putContentsBody["sha"])
+	if got := gh.commitInput.Message.Headline; got != "Add `Brooklyn Greenways` (submission 00000001)" {
+		t.Fatalf("commit headline = %q", got)
 	}
-	decoded, err := base64.StdEncoding.DecodeString(gh.putContentsBody["content"])
-	if err != nil {
-		t.Fatalf("put contents body not base64: %v", err)
-	}
+	decoded := gh.commitInput.FileChanges.Additions[0].Contents
 	if !strings.Contains(string(decoded), "[[org]]") || !strings.Contains(string(decoded), "Brooklyn Greenways") {
 		t.Fatalf("appended content missing expected entry: %s", decoded)
 	}
@@ -527,7 +556,7 @@ func TestPRText_NeutralisesMentionsAndMarkdown(t *testing.T) {
 	texts := map[string]string{
 		"title":          gh.createPRBody["title"],
 		"body":           gh.createPRBody["body"],
-		"commit message": gh.putContentsBody["message"],
+		"commit message": gh.commitInput.Message.Headline,
 	}
 	for field, text := range texts {
 		if strings.Count(text, "`")%2 != 0 {
@@ -949,8 +978,8 @@ func TestWorker_RetriesExhaustGET(t *testing.T) {
 
 // TestWorker_CreateBranch_AlreadyExistsIsIdempotent: when the
 // deterministic submission branch already exists with a different
-// orgs.toml blob than main, the pipeline must still put the file and
-// open the PR rather than 409 on a stale blob SHA.
+// orgs.toml than main, the pipeline must still commit the file and open
+// the PR rather than fail on an unexpected branch head.
 func TestWorker_CreateBranch_AlreadyExistsIsIdempotent(t *testing.T) {
 	gh := newFakeGitHub(t, "# orgs.toml\n")
 	gh.commit("submission/0192820033447000", "# orgs.toml\n# leftover from a prior attempt\n")
@@ -979,11 +1008,11 @@ func TestWorker_CreateBranch_AlreadyExistsIsIdempotent(t *testing.T) {
 	if calls[0].URL == "" {
 		t.Fatal("expected PR URL despite pre-existing branch")
 	}
-	// The pipeline must still have PUT the file and opened the PR.
+	// The pipeline must still have committed the file and opened the PR.
 	gh.mu.Lock()
 	defer gh.mu.Unlock()
-	if gh.putContentsBody == nil {
-		t.Fatal("put-contents not called after tolerated 422")
+	if gh.commitInput == nil {
+		t.Fatal("createCommitOnBranch not called after tolerated 422")
 	}
 	if gh.createPRBody == nil {
 		t.Fatal("create-PR not called after tolerated 422")
@@ -1184,6 +1213,41 @@ func TestWorker_RetryAfterPartialRun(t *testing.T) {
 	}
 	if n := strings.Count(ref.content, "Brooklyn Greenways"); n != 1 {
 		t.Errorf("block appears %d times on the branch, want 1:\n%s", n, ref.content)
+	}
+}
+
+// TestWorker_BaseMovesDuringRun: a merge that lands after the base SHA is
+// read must not leak into the submission's commit.
+func TestWorker_BaseMovesDuringRun(t *testing.T) {
+	gh := newFakeGitHub(t, "# orgs.toml\n")
+	gh.onGetRef = func() { gh.commitLocked("main", "# orgs.toml\n# merged meanwhile\n") }
+	server := httptest.NewServer(gh.handler())
+	t.Cleanup(server.Close)
+
+	w := New(Config{BaseURL: server.URL, Token: "fake-token", Logger: slog.New(slog.DiscardHandler)})
+	if _, err := w.ProcessNow(t.Context(), sampleSubmission()); err != nil {
+		t.Fatalf("ProcessNow: %v", err)
+	}
+	ref, _ := gh.branch("submission/0192820033447000")
+	if strings.Contains(ref.content, "merged meanwhile") {
+		t.Errorf("commit carries a change merged after its base:\n%s", ref.content)
+	}
+}
+
+// TestWorker_CommitGraphQLError_FailsRun: GraphQL answers 200 when the
+// mutation fails, so the status alone can't decide success.
+func TestWorker_CommitGraphQLError_FailsRun(t *testing.T) {
+	gh := newFakeGitHub(t, "# orgs.toml\n")
+	server := httptest.NewServer(gh.handler())
+	t.Cleanup(server.Close)
+
+	w := New(Config{BaseURL: server.URL, Token: "fake-token", Logger: slog.New(slog.DiscardHandler)})
+	err := w.commitFile(t.Context(), "api/seed/orgs.toml", "main", "x", "stale-head", "msg")
+	if err == nil || !strings.Contains(err.Error(), "Expected branch to point to stale-head") {
+		t.Fatalf("commitFile error = %v, want GitHub's message", err)
+	}
+	if ref, _ := gh.branch("main"); ref.content != "# orgs.toml\n" {
+		t.Errorf("main changed: %q", ref.content)
 	}
 }
 

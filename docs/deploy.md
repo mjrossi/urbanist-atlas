@@ -451,6 +451,11 @@ flyctl ssh console -a urbanist-atlas -C \
 The retry uses the current `URBANIST_GITHUB_TOKEN` Fly secret and
 overwrites `promotion_pr_url` / `promotion_error` on the row.
 
+The worker commits with GitHub's `createCommitOnBranch` mutation, so
+GitHub signs the commit. `main` requires signed commits: if a promotion
+PR shows as blocked with green checks, look at its commit's
+verification status first.
+
 ## Monitoring & incident response
 
 Solo-dev posture: **reactive + manual.** There is no paging stack — the
