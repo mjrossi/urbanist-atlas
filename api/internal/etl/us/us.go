@@ -53,10 +53,10 @@ func init() {
 			{
 				// HUD's file sits behind a HUDUser account, so URL is the portal
 				// landing page and the operator downloads by hand.
-				Filename: "hud_zip_county_2025q4.csv",
+				Filename: "hud_zip_county_2026q3.csv",
 				URL:      "https://www.huduser.gov/portal/dataset/uspszip-api.html",
-				SHA256:   "2795b91c26703d1150f2545683da0b6638d006f213e48cc70318e384b3f00f8b",
-				Vintage:  "HUD USPS ZIP-to-County crosswalk, 2025-Q4 (operator-downloaded; HUD account required)",
+				SHA256:   "468f0286a2dc677d3c05afc6a777d046da632ad1f0dbc0b79fd48c94ceb84827",
+				Vintage:  "HUD USPS ZIP-to-County crosswalk, 2026-Q3 (operator-downloaded; HUD account required)",
 				Optional: true,
 				Targets:  []etl.Target{etl.TargetPostal},
 			},

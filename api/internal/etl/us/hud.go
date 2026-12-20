@@ -48,6 +48,12 @@ func parseHUDZipCounty(r io.Reader) ([]hudZipCounty, error) {
 	for i, h := range header {
 		idx[strings.ToUpper(strings.TrimSpace(h))] = i
 	}
+	// HUD's xlsx release calls the county column GEOID.
+	if i, ok := idx["GEOID"]; ok {
+		if _, dup := idx["COUNTY"]; !dup {
+			idx["COUNTY"] = i
+		}
+	}
 	required := []string{"ZIP", "COUNTY", "RES_RATIO", "BUS_RATIO", "OTH_RATIO", "TOT_RATIO"}
 	for _, name := range required {
 		if _, ok := idx[name]; !ok {
