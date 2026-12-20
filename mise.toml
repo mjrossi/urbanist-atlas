@@ -24,8 +24,6 @@ python = "3.14"
 "aqua:sqlc-dev/sqlc" = "1.28.0"
 "aqua:pressly/goose" = "3.24.0"
 "aqua:casey/just" = "1.51.0"
-# Lints .github/workflows/ (`just ci-lint`).
-"aqua:rhysd/actionlint" = "1.7.12"
 # golangci-lint v2 is the api/ lint + format gate (govet + staticcheck +
 # gofumpt + goimports are all bundled). Config lives in api/.golangci.yml;
 # run via `just api-lint` / `just api-fmt`.
@@ -35,6 +33,9 @@ python = "3.14"
 # managed via mise's pipx backend — contributors install it on demand
 # via `pip install -r etl/scripts/requirements.txt` when refreshing
 # the Census xlsx source. Pinned in that requirements file.
+
+# Lints .github/workflows/ (`just ci-lint`).
+"aqua:rhysd/actionlint" = "1.7.12"
 
 [env]
 # Defaults that apply everywhere. Per-env files override these.
