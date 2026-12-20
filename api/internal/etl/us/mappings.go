@@ -36,17 +36,17 @@ var nycBoroughCounty = map[string]string{
 }
 
 // countyToLeaf maps non-NYC county GEOIDs to curated county leaves,
-// consulted before the MSA tier. The six Illinois entries are the RTA
+// consulted before the MSA tier. The six Illinois entries are the NITA
 // service area: collar-county suburbs reach Illinois statewide orgs
 // through rta-service-area → il, because the IL+IN Chicago metro can't
 // carry a state edge (docs/region-graph.md §1).
 var countyToLeaf = map[string]string{
 	"17031": "cook-county",    // Cook County, IL (contains Chicago)
-	"17043": "dupage-county",  // DuPage County, IL (RTA collar)
-	"17089": "kane-county",    // Kane County, IL (RTA collar)
-	"17097": "lake-county-il", // Lake County, IL (RTA collar)
-	"17111": "mchenry-county", // McHenry County, IL (RTA collar)
-	"17197": "will-county",    // Will County, IL (RTA collar)
+	"17043": "dupage-county",  // DuPage County, IL (NITA collar)
+	"17089": "kane-county",    // Kane County, IL (NITA collar)
+	"17097": "lake-county-il", // Lake County, IL (NITA collar)
+	"17111": "mchenry-county", // McHenry County, IL (NITA collar)
+	"17197": "will-county",    // Will County, IL (NITA collar)
 	"18089": "lake-county-in", // Lake County, IN (contains Gary)
 }
 

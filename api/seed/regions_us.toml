@@ -57,8 +57,8 @@ scope_tier = "local"
 sort_priority = 20
 parents = ["chicago-metro", "in"]
 
-# RTA collar counties (the five Illinois counties that, with Cook,
-# make up the Regional Transportation Authority service area). Seeding
+# NITA collar counties (the five Illinois counties that, with Cook,
+# make up the Northern Illinois Transit Authority service area). Seeding
 # them as leaves completes `rta-service-area` ("Cook + 5 collar") and
 # lets collar-county suburbs reach Illinois statewide orgs via
 # `<county> → rta-service-area → il`. They mirror `cook-county`: no

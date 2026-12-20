@@ -26,7 +26,7 @@ It breaks for:
 - **Multi-state metros.** NYC spans NY/NJ/CT. If we parent the metro
   under all three states, every Brooklyn lookup would incorrectly
   inherit NJ and CT as ancestors.
-- **Transit federations.** Chicago's RTA service area, Berlin's VBB
+- **Transit federations.** Chicago's NITA service area, Berlin's VBB
   Verbund, the NY-NJ-CT Tri-State advocacy region — these are
   real, important regions that don't fit the administrative hierarchy.
 - **Variable depth.** Germany has Gemeinde → (Kreis?) → Land. France
@@ -167,19 +167,20 @@ wrong.
 
 ### 3. Transit federations are siblings of states, parented under the leaves they serve
 
-Chicago's RTA service area covers **Cook + 5 collar counties (DuPage,
+Chicago's Northern Illinois Transit Authority (NITA, formerly RTA; the
+slug keeps the old name) service area covers **Cook + 5 collar counties (DuPage,
 Kane, Lake-IL, McHenry, Will) — all in Illinois**. Model it as a
-top-level region and parent each of the six RTA counties under it. A
+top-level region and parent each of the six NITA counties under it. A
 Cook County lookup walks `cook-county → rta-service-area`; a collar
 suburb walks `dupage-county → rta-service-area → il`.
 
 This is also the **only** way a collar suburb reaches Illinois
 statewide orgs: the state edge lives on the county leaf's ancestry (via
-the RTA federation), **not** on the metro. That's mandatory here
+the NITA federation), **not** on the metro. That's mandatory here
 because `chicago-metro` spans IL+IN, so per [rule
 §1](#1-state-edges-live-on-the-leaf-not-on-the-metro) it must carry no
-state edge. A Gary IN lookup never touches RTA or Illinois, because
-Gary's county is parented under IN, not RTA — the bi-state metro tier
+state edge. A Gary IN lookup never touches NITA or Illinois, because
+Gary's county is parented under IN, not NITA — the bi-state metro tier
 never leaks IL into Indiana or vice versa.
 
 ```mermaid
@@ -191,7 +192,7 @@ graph BT
   cook[Cook County]
   lakein[Lake County IN]
   chimetro[Chicago Metro]
-  rta[RTA Service Area]
+  rta[NITA Service Area]
   il[Illinois]
   in[Indiana]
   chimulti[Chicagoland]
@@ -230,7 +231,7 @@ Berlin's VBB similarly: a top-level region; both `berlin` and
 > district (Cook + 5 collar), a genuinely distinct entity from the
 > broader bi-state Census metro.
 >
-> **Residual.** The outlying non-RTA Illinois metro counties (Kendall,
+> **Residual.** The outlying non-NITA Illinois metro counties (Kendall,
 > Grundy, DeKalb) that used to anchor at the bare `chicago-metro` umbrella
 > now anchor at the generated `chicago-metro-il` portion and reach `il`
 > (GitHub #79, the unified-portion slice). Census CBSA 16980 does **not**
@@ -451,11 +452,11 @@ graph BT
 
 ### Chicago (transit federation IL-only)
 
-See above; the RTA pattern. A Chicago ZIP *and* a collar-county ZIP
-(DuPage, Kane, Lake-IL, McHenry, Will) surface RTA-attached orgs and
+See above; the NITA pattern. A Chicago ZIP *and* a collar-county ZIP
+(DuPage, Kane, Lake-IL, McHenry, Will) surface NITA-attached orgs and
 Illinois statewide orgs, both via `<county> → rta-service-area → il`. A
 Gary IN ZIP gets neither, because Gary's county is parented under IN,
-not RTA — `chicago-metro` carries no state edge, so the bi-state metro
+not NITA — `chicago-metro` carries no state edge, so the bi-state metro
 tier never leaks IL into Indiana.
 
 ### Vancouver (no county layer)
