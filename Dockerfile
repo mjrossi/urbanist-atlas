@@ -17,7 +17,7 @@
 # Patch-pinned to match mise.toml. If the patch tag is unavailable on
 # Docker Hub at build time, fall back to `golang:1.27-alpine` and note
 # the skew in the build log.
-FROM golang:1.27.3-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -41,7 +41,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
     ./cmd/server
 
 # ── runtime ───────────────────────────────────────────
-FROM alpine:3.20
+FROM alpine:3.24
 
 # ca-certificates for any outbound TLS the binary might do.
 # Non-root user because there's no reason to run as root for a

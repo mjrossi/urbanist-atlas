@@ -8,7 +8,7 @@
 # header — `--read-only --cap-drop=ALL --security-opt no-new-privileges`
 # plus a tmpfs at /tmp for curl's body buffers and a writable bind mount
 # at /work/tmp for the report.
-FROM alpine:3.20
+FROM alpine:3.24
 
 RUN apk add --no-cache bash curl ca-certificates grep
 
