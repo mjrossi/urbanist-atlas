@@ -1408,7 +1408,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": "ok\n" | "degraded\n";
+                    "text/plain": string;
                 };
             };
         };
