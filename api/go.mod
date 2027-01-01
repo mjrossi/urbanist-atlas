@@ -8,11 +8,11 @@ require (
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
 	github.com/jonas-p/go-shp v0.1.1
-	github.com/oapi-codegen/runtime v1.10.0
+	github.com/oapi-codegen/runtime v1.10.1
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
-	github.com/urfave/cli/v3 v3.15.2
+	github.com/urfave/cli/v3 v3.17.1
 	modernc.org/sqlite v1.64.0
 )
 
